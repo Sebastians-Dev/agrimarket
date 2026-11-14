@@ -1,23 +1,22 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState, useRef } from "react";
+import { Search, Leaf, Apple, Carrot, Milk, Wheat, Sprout, ArrowRight, Heart, MapPin, SlidersHorizontal, Handshake, ShieldCheck, X } from "lucide-react";
+import { MarketShell } from "@/components/market-shell";
+import { Button } from "@/components/ui/button";
+import { categories, filterProducts, money, pageHead, useMarket } from "@/lib/market";
+import cover from "@/assets/harvest-cover.jpg";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
-});
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+export const Route = createFileRoute("/")({ head:()=>pageHead("Mercado local", "Encuentra frutas, verduras y productos frescos de pequeños productores locales en AgriMarket."), component: Index });
+const icons=[Apple,Carrot,Sprout,Milk,Wheat];
+function Index(){
+ const {products,favorites,toggleFavorite}=useMarket();
+ const [query,setQuery]=useState("");const [category,setCategory]=useState("Todos");const [saved,setSaved]=useState(false);const [sort,setSort]=useState("featured");
+ const searchRef=useRef<HTMLInputElement>(null);
+ const filtered=filterProducts(products,query,category).filter(p=>!saved||favorites.includes(p.id));
+ const shown=sort==="price"?[...filtered].sort((a,b)=>a.price-b.price):filtered;
+ return <MarketShell><main className="site-width"><section className="hero"><img className="hero-image" src={cover} alt="Cosecha fresca de verduras y aguacates en el campo colombiano" width={1536} height={768}/><div className="hero-copy"><span className="hero-eyebrow"><Leaf size={14}/> FRESCO, LOCAL Y CON PROPÓSITO</span><h1>El mercado del campo,<br/>más cerca de ti.</h1><p>Alimentos frescos, precios justos y las manos que los cultivan. Compra directo al productor.</p><Button size="lg" className="mt-5" onClick={()=>{searchRef.current?.scrollIntoView({behavior:"smooth",block:"center"});searchRef.current?.focus();}}>Explorar la cosecha <ArrowRight/></Button></div></section>
+ <section className="mt-7"><form className="search-box" onSubmit={e=>e.preventDefault()}><Search className="size-5 text-muted-foreground"/><input ref={searchRef} aria-label="Buscar productos, productores o municipios" placeholder="Buscar productos, productores o municipios" value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<Button variant="ghost" size="icon" aria-label="Limpiar búsqueda" onClick={()=>setQuery("")}><X/></Button>}<Button type="submit" className="hidden sm:inline-flex">Buscar <ArrowRight/></Button></form><div className="category-row mt-5"><Button variant={category==="Todos"?"default":"outline"} aria-pressed={category==="Todos"} onClick={()=>setCategory("Todos")}><Leaf/> Todos los productos</Button>{categories.map((c,i)=>{const Icon=icons[i];return <Button key={c} variant={category===c?"default":"outline"} aria-pressed={category===c} onClick={()=>setCategory(c)}>{Icon&&<Icon/>}{c}</Button>;})}</div></section>
+ <section className="mt-9"><div className="flex flex-wrap justify-between gap-4 items-center mb-5"><div><div className="text-xs text-earth font-semibold mb-1 flex gap-1.5 items-center"><span className="size-1.5 rounded-full bg-earth"/> LO MEJOR DE NUESTRA TIERRA</div><h2 className="text-2xl font-bold">{saved?"Tus favoritos":category==="Todos"&&!query?"Productos destacados":"Nuestra cosecha"}</h2><p className="text-sm text-muted-foreground mt-1">{shown.length} productos frescos, directo de nuestros productores</p></div><div className="flex items-center gap-2"><Button variant={saved?"secondary":"ghost"} size="icon" title="Ver favoritos" aria-label="Ver favoritos" onClick={()=>setSaved(!saved)}><Heart className={saved?"fill-primary text-primary":""}/></Button><SlidersHorizontal className="size-4 text-muted-foreground"/><select aria-label="Ordenar productos" value={sort} onChange={e=>setSort(e.target.value)} className="bg-transparent text-sm outline-none max-w-40"><option value="featured">Más destacados</option><option value="price">Menor precio</option></select></div></div>
+ <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">{shown.map(p=><article className="product-card" key={p.id}><Button variant="ghost" size="icon" className="favorite" title="Guardar producto" aria-label={`${favorites.includes(p.id)?"Quitar":"Guardar"} ${p.name}`} onClick={()=>toggleFavorite(p.id)}><Heart className={favorites.includes(p.id)?"fill-primary text-primary":"text-muted-foreground"}/></Button><Link to="/producto/$id" params={{id:p.id}}><img className="product-photo" src={p.image} alt={p.name} loading="lazy" width={1024} height={768}/><div className="product-body"><span className="text-xs text-earth">{p.category}</span><h3 className="font-bold mt-1 text-base sm:text-lg">{p.name}</h3><div className="mt-2"><span className="product-price">{money(p.price)}</span><span className="text-sm text-muted-foreground"> / {p.unit}</span></div><div className="mt-4 pt-3 border-t border-border flex items-center justify-between gap-1"><div className="min-w-0"><p className="text-xs sm:text-sm font-medium truncate">{p.producer}</p><p className="text-[11px] sm:text-xs text-muted-foreground mt-1 flex items-center gap-1"><MapPin className="size-3 shrink-0"/><span className="truncate">{p.town}</span></p></div><ArrowRight className="size-4 text-primary shrink-0"/></div></div></Link></article>)}</div>{!shown.length&&<div className="py-16 text-center"><Search className="mx-auto text-primary mb-3"/><h3 className="text-lg font-semibold">No encontramos productos</h3><p className="text-muted-foreground mt-2">Prueba con otro nombre o categoría.</p><Button variant="outline" className="mt-4" onClick={()=>{setQuery("");setCategory("Todos");setSaved(false);}}>Ver todos los productos</Button></div>}</section>
+ <section className="grid sm:grid-cols-3 gap-6 mt-10 border-t border-border py-7">{[[Leaf,"Fresco de verdad","Del cultivo a tu mesa."],[Handshake,"Trato directo","Conoce a quien cultiva tus alimentos."],[ShieldCheck,"Apoya lo nuestro","Cada compra fortalece el campo."]].map(([Icon,title,text])=><div key={String(title)} className="flex gap-3 items-center"><div className="bg-accent text-primary p-3 rounded-md">{Icon&&typeof Icon!=="string"&&<Icon size={23}/>}</div><div><h3 className="font-semibold text-sm">{String(title)}</h3><p className="text-xs text-muted-foreground mt-1">{String(text)}</p></div></div>)}</section></main></MarketShell>;
 }

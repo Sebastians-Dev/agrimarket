@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep prototype inventory, favorites and demo profile in the shared in-memory MarketProvider so navigation preserves changes without implying persistent accounts.
+- Use file-based content routes and a shared MarketShell so catalog, product details, registration and inventory remain directly navigable.
+- Keep home-screen support manifest-only; no offline cache is requested, so do not register an app-shell service worker.
