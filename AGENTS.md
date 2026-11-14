@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Application architecture
-- Keep prototype inventory, favorites and demo profile in the shared in-memory MarketProvider so navigation preserves changes without implying persistent accounts.
+- Keep prototype accounts, inventory and purchase requests in MarketProvider memory; logout clears the active profile but preserves demo accounts and requests for testing recipient flows within one tab.
+- Check producer role and product ownership for all prototype inventory actions, and scope the inbox by producer ID; these UI checks are not real authentication or server authorization.
 - Use file-based content routes and a shared MarketShell so catalog, product details, registration and inventory remain directly navigable.
 - Keep home-screen support manifest-only; no offline cache is requested, so do not register an app-shell service worker.
