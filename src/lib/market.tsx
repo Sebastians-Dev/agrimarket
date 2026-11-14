@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { useContext, useState, type ReactNode } from "react";
+import { MarketContext } from "@/lib/market-context";
 import avocado from "@/assets/avocados.jpg";
 import tomato from "@/assets/tomatoes.jpg";
 import strawberry from "@/assets/strawberries.jpg";
@@ -28,8 +29,7 @@ export function canPublish(profile: Pick<Profile,"role"> | null) { return profil
 export function ownsProduct(profile:Profile|null, product:Product) { return canPublish(profile) && product.producerId === profile?.id; }
 export function producerRequests(requests:PurchaseRequest[], profile:Profile|null) { return canPublish(profile) ? requests.filter(r=>r.producerId===profile?.id) : []; }
 export const demoProducer:Profile={id:"demo-jose",name:"Don José Ramírez",town:"El Retiro, Antioquia",role:"Productor",phone:"",email:""};
-type Market = { products:Product[]; setProducts:React.Dispatch<React.SetStateAction<Product[]>>; favorites:string[]; toggleFavorite:(id:string)=>void; profile:Profile|null; accounts:Profile[]; register:(p:Omit<Profile,"id">)=>boolean; enterAccount:(id:string)=>void; signOut:()=>void; requests:PurchaseRequest[]; sendRequest:(p:Product,message:string)=>boolean; markRead:(id:string)=>void };
-const MarketContext=createContext<Market|null>(null);
+export type Market = { products:Product[]; setProducts:React.Dispatch<React.SetStateAction<Product[]>>; favorites:string[]; toggleFavorite:(id:string)=>void; profile:Profile|null; accounts:Profile[]; register:(p:Omit<Profile,"id">)=>boolean; enterAccount:(id:string)=>void; signOut:()=>void; requests:PurchaseRequest[]; sendRequest:(p:Product,message:string)=>boolean; markRead:(id:string)=>void };
 export function MarketProvider({children}:{children:ReactNode}) {
  const [products,setProducts]=useState(initialProducts);
  const [favorites,setFavorites]=useState<string[]>([]);
